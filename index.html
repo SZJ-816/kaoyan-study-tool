@@ -1,0 +1,2464 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>考研复习助手</title>
+  <style>
+    /* ==================== CSS Variables & Design Tokens ==================== */
+    :root {
+      --glass-bg: rgba(255,255,255,0.65);
+      --glass-bg-hover: rgba(255,255,255,0.75);
+      --glass-bg-active: rgba(255,255,255,0.85);
+      --glass-border: rgba(255,255,255,0.80);
+      --glass-border-strong: rgba(255,255,255,0.95);
+      --glass-blur: blur(40px) saturate(180%);
+      --glass-blur-heavy: blur(60px) saturate(200%);
+      --text-primary: #1d1d1f;
+      --text-secondary: #86868b;
+      --text-tertiary: #aeaeb2;
+      --text-quaternary: #c7c7cc;
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+      --radius-md: 18px;
+      --radius-sm: 12px;
+      --radius-xs: 8px;
+      --transition-fast: 0.18s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      --transition-smooth: 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      --transition-spring: 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+      --nav-height: 56px;
+      --sidebar-width: 300px;
+      --color-ds: #10b981;
+      --color-ds-glow: rgba(16,185,129,0.20);
+      --color-math: #3b82f6;
+      --color-math-glow: rgba(59,130,246,0.20);
+      --color-english: #f59e0b;
+      --color-english-glow: rgba(245,158,11,0.20);
+      --color-politics: #ef4444;
+      --color-politics-glow: rgba(239,68,68,0.20);
+      --font-display: 'SF Pro Display', -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      --font-body: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+    }
+
+    /* ==================== Reset & Base ==================== */
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-body);
+      color: var(--text-primary);
+      line-height: 1.6;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+      background: #f5f5f7;
+    }
+
+    /* ==================== Gradient Mesh Background ==================== */
+    .bg-mesh {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 0;
+      overflow: hidden;
+      background: #f5f5f7;
+    }
+
+    .bg-mesh::before {
+      content: '';
+      position: absolute;
+      width: 800px;
+      height: 800px;
+      top: -200px;
+      left: -100px;
+      background: radial-gradient(circle, rgba(196,181,253,0.45) 0%, transparent 70%);
+      animation: meshFloat1 20s ease-in-out infinite;
+    }
+
+    .bg-mesh::after {
+      content: '';
+      position: absolute;
+      width: 700px;
+      height: 700px;
+      bottom: -150px;
+      right: -100px;
+      background: radial-gradient(circle, rgba(147,197,253,0.40) 0%, transparent 70%);
+      animation: meshFloat2 25s ease-in-out infinite;
+    }
+
+    .bg-blob-1 {
+      position: absolute;
+      width: 600px;
+      height: 600px;
+      top: 40%;
+      left: 30%;
+      background: radial-gradient(circle, rgba(153,246,228,0.35) 0%, transparent 70%);
+      animation: meshFloat3 22s ease-in-out infinite;
+    }
+
+    .bg-blob-2 {
+      position: absolute;
+      width: 500px;
+      height: 500px;
+      top: 10%;
+      right: 20%;
+      background: radial-gradient(circle, rgba(251,207,232,0.40) 0%, transparent 70%);
+      animation: meshFloat4 18s ease-in-out infinite;
+    }
+
+    .bg-blob-3 {
+      position: absolute;
+      width: 400px;
+      height: 400px;
+      bottom: 20%;
+      left: 10%;
+      background: radial-gradient(circle, rgba(196,181,253,0.30) 0%, transparent 70%);
+      animation: meshFloat5 28s ease-in-out infinite;
+    }
+
+    .bg-blob-4 {
+      position: absolute;
+      width: 350px;
+      height: 350px;
+      top: 60%;
+      right: 5%;
+      background: radial-gradient(circle, rgba(186,230,253,0.35) 0%, transparent 70%);
+      animation: meshFloat6 24s ease-in-out infinite;
+    }
+
+    @keyframes meshFloat1 {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33% { transform: translate(80px, 60px) scale(1.1); }
+      66% { transform: translate(-40px, 100px) scale(0.95); }
+    }
+    @keyframes meshFloat2 {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33% { transform: translate(-60px, -80px) scale(1.08); }
+      66% { transform: translate(50px, -40px) scale(0.92); }
+    }
+    @keyframes meshFloat3 {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(100px, -60px) scale(1.12); }
+    }
+    @keyframes meshFloat4 {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(-70px, 80px) scale(1.06); }
+    }
+    @keyframes meshFloat5 {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(60px, -50px) scale(1.1); }
+    }
+    @keyframes meshFloat6 {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(-50px, 70px) scale(0.94); }
+    }
+
+    /* ==================== Top Navigation ==================== */
+    #topNav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--nav-height);
+      background: rgba(255,255,255,0.65);
+      -webkit-backdrop-filter: var(--glass-blur);
+      backdrop-filter: var(--glass-blur);
+      border-bottom: 1px solid var(--glass-border);
+      display: flex;
+      align-items: center;
+      padding: 0 28px;
+      z-index: 1000;
+      gap: 20px;
+      box-shadow: 0 1px 0 rgba(0,0,0,0.04);
+    }
+
+    .nav-logo {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      letter-spacing: -0.3px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-logo-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .nav-logo-title {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--text-primary);
+    }
+
+    .nav-logo-sub {
+      font-size: 10px;
+      color: var(--text-tertiary);
+      font-weight: 400;
+      letter-spacing: 0.5px;
+    }
+
+    .nav-logo-icon svg {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: 16px;
+      flex-shrink: 0;
+      background: rgba(0,0,0,0.04);
+      -webkit-backdrop-filter: blur(20px);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(0,0,0,0.06);
+      border-radius: var(--radius-sm);
+      padding: 4px;
+    }
+
+    .nav-tab {
+      padding: 7px 16px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: none;
+      border: none;
+      cursor: pointer;
+      border-radius: var(--radius-xs);
+      transition: all var(--transition-fast);
+      white-space: nowrap;
+      position: relative;
+      font-family: var(--font-body);
+      outline: none;
+    }
+
+    .nav-tab:hover {
+      color: var(--text-primary);
+      background: rgba(0,0,0,0.04);
+    }
+
+    .nav-tab:focus-visible {
+      box-shadow: 0 0 0 2px rgba(0,0,0,0.12);
+    }
+
+    .nav-tab.active {
+      color: var(--text-primary);
+      font-weight: 600;
+      background: rgba(0,0,0,0.08);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+
+    .nav-tab .tab-dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+
+    .nav-right {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+
+    .nav-search {
+      position: relative;
+    }
+
+    .nav-search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-tertiary);
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+    }
+
+    .nav-search-icon svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .nav-search input {
+      width: 200px;
+      height: 34px;
+      padding: 0 14px 0 34px;
+      font-size: 13px;
+      font-family: var(--font-body);
+      border: 1px solid rgba(0,0,0,0.08);
+      border-radius: var(--radius-sm);
+      background: rgba(255,255,255,0.6);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      color: var(--text-primary);
+      transition: all var(--transition-smooth);
+      outline: none;
+    }
+
+    .nav-search input::placeholder {
+      color: var(--text-tertiary);
+    }
+
+    .nav-search input:focus {
+      border-color: rgba(0,0,0,0.15);
+      background: rgba(255,255,255,0.85);
+      box-shadow: 0 0 0 3px rgba(0,0,0,0.04), 0 4px 16px rgba(0,0,0,0.06);
+      width: 280px;
+    }
+
+    .nav-progress {
+      font-size: 12px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      background: rgba(0,0,0,0.04);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(0,0,0,0.06);
+      border-radius: var(--radius-xs);
+      padding: 5px 12px;
+    }
+
+    .nav-progress strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    /* ==================== Main Content Area ==================== */
+    #app {
+      position: relative;
+      z-index: 1;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: calc(var(--nav-height) + 32px) 32px 64px;
+    }
+
+    /* ==================== Glass Card ==================== */
+    .glass-card {
+      background: var(--glass-bg);
+      -webkit-backdrop-filter: var(--glass-blur);
+      backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.06);
+      transition: all var(--transition-smooth);
+    }
+
+    .glass-card:hover {
+      border-color: var(--glass-border-strong);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.10);
+    }
+
+    /* ==================== Dashboard ==================== */
+    #dashboard {
+      animation: fadeInUp 0.5s ease-out;
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes slideInLeft {
+      from { opacity: 0; transform: translateX(-20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes scaleIn {
+      from { opacity: 0; transform: scale(0.92); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .countdown-card {
+      background: var(--glass-bg);
+      -webkit-backdrop-filter: var(--glass-blur-heavy);
+      backdrop-filter: var(--glass-blur-heavy);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-xl);
+      padding: 40px 48px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.06);
+    }
+
+    .countdown-card::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: conic-gradient(from 0deg, transparent, rgba(196,181,253,0.08), transparent, rgba(147,197,253,0.08), transparent);
+      animation: countdownGlow 15s linear infinite;
+    }
+
+    @keyframes countdownGlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .countdown-inner {
+      position: relative;
+      z-index: 1;
+    }
+
+    .countdown-label {
+      font-size: 13px;
+      color: var(--text-tertiary);
+      font-weight: 500;
+      margin-bottom: 12px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .countdown-number {
+      font-family: var(--font-display);
+      font-size: 72px;
+      font-weight: 200;
+      letter-spacing: -3px;
+      line-height: 1;
+      background: linear-gradient(135deg, #1d1d1f 0%, #86868b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: none;
+    }
+
+    .countdown-number span {
+      font-size: 18px;
+      font-weight: 400;
+      letter-spacing: 0;
+      -webkit-text-fill-color: var(--text-tertiary);
+    }
+
+    .countdown-date {
+      font-size: 13px;
+      color: var(--text-quaternary);
+      margin-top: 12px;
+      font-weight: 400;
+    }
+
+    /* Subject Cards Grid */
+    .subject-cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      margin-top: 36px;
+    }
+
+    .subject-card {
+      background: var(--glass-bg);
+      -webkit-backdrop-filter: var(--glass-blur);
+      backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 28px 24px;
+      cursor: pointer;
+      transition: all var(--transition-smooth);
+      position: relative;
+      overflow: hidden;
+      animation: scaleIn 0.5s ease-out backwards;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.06);
+    }
+
+    .subject-card:nth-child(1) { animation-delay: 0.08s; }
+    .subject-card:nth-child(2) { animation-delay: 0.16s; }
+    .subject-card:nth-child(3) { animation-delay: 0.24s; }
+    .subject-card:nth-child(4) { animation-delay: 0.32s; }
+
+    .subject-card:hover {
+      transform: translateY(-4px) scale(1.01);
+      border-color: var(--glass-border-strong);
+      box-shadow: 0 16px 48px rgba(0,0,0,0.12);
+    }
+
+    .subject-card:active {
+      transform: translateY(-2px) scale(0.99);
+      transition-duration: 0.1s;
+    }
+
+    .subject-card-glow {
+      position: absolute;
+      top: -50%;
+      right: -30%;
+      width: 200px;
+      height: 200px;
+      border-radius: 50%;
+      opacity: 0.15;
+      filter: blur(40px);
+      transition: opacity var(--transition-smooth);
+    }
+
+    .subject-card:hover .subject-card-glow {
+      opacity: 0.25;
+    }
+
+    .subject-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .subject-card-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: rgba(0,0,0,0.04);
+      border: 1px solid rgba(0,0,0,0.06);
+    }
+
+    .subject-card-icon svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    .subject-card-percent {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 200;
+      letter-spacing: -1px;
+    }
+
+    .subject-card-name {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--text-primary);
+      position: relative;
+      z-index: 1;
+    }
+
+    .subject-card-book {
+      font-size: 12px;
+      color: var(--text-tertiary);
+      margin-bottom: 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .subject-card-stats {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .progress-bar-container {
+      height: 4px;
+      background: rgba(0,0,0,0.06);
+      border-radius: 2px;
+      overflow: hidden;
+      position: relative;
+      z-index: 1;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      border-radius: 2px;
+      transition: width 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+    }
+
+    .progress-bar-fill::after {
+      content: '';
+      position: absolute;
+      right: 0;
+      top: -1px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: inherit;
+      box-shadow: 0 0 8px currentColor;
+    }
+
+    /* ==================== Subject Detail View ==================== */
+    #subjectView {
+      display: none;
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    .subject-header {
+      margin-bottom: 28px;
+      animation: fadeInUp 0.4s ease-out;
+    }
+
+    .subject-header-top {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .subject-back-btn {
+      width: 38px;
+      height: 38px;
+      border: 1px solid rgba(0,0,0,0.08);
+      border-radius: var(--radius-sm);
+      background: var(--glass-bg);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      transition: all var(--transition-fast);
+      flex-shrink: 0;
+      outline: none;
+    }
+
+    .subject-back-btn:hover {
+      background: var(--glass-bg-hover);
+      border-color: rgba(0,0,0,0.12);
+      color: var(--text-primary);
+      transform: translateX(-2px);
+    }
+
+    .subject-back-btn:focus-visible {
+      box-shadow: 0 0 0 2px rgba(0,0,0,0.12);
+    }
+
+    .subject-back-btn svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .subject-title {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: var(--text-primary);
+    }
+
+    .subject-meta {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .subject-meta-tag {
+      font-size: 12px;
+      color: var(--text-secondary);
+      background: rgba(0,0,0,0.04);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(0,0,0,0.06);
+      padding: 5px 14px;
+      border-radius: 20px;
+      font-weight: 500;
+    }
+
+    .subject-meta-tag strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    /* Subject Layout: sidebar + content */
+    .subject-layout {
+      display: flex;
+      gap: 24px;
+      align-items: flex-start;
+    }
+
+    /* ==================== Sidebar ==================== */
+    .subject-sidebar {
+      width: var(--sidebar-width);
+      flex-shrink: 0;
+      position: sticky;
+      top: calc(var(--nav-height) + 32px);
+      max-height: calc(100vh - var(--nav-height) - 64px);
+      overflow-y: auto;
+      background: var(--glass-bg);
+      -webkit-backdrop-filter: var(--glass-blur);
+      backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      animation: slideInLeft 0.4s ease-out;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.06);
+    }
+
+    .sidebar-header {
+      padding: 20px 20px 16px;
+      border-bottom: 1px solid rgba(0,0,0,0.06);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sidebar-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .sidebar-progress-text {
+      font-size: 11px;
+      color: var(--text-tertiary);
+      font-weight: 500;
+    }
+
+    .chapter-list {
+      padding: 10px;
+    }
+
+    .chapter-item {
+      margin-bottom: 2px;
+    }
+
+    .chapter-toggle {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: none;
+      background: none;
+      cursor: pointer;
+      border-radius: var(--radius-xs);
+      font-size: 13px;
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      transition: all var(--transition-fast);
+      text-align: left;
+      line-height: 1.4;
+      outline: none;
+    }
+
+    .chapter-toggle:hover {
+      background: rgba(0,0,0,0.04);
+    }
+
+    .chapter-toggle:focus-visible {
+      box-shadow: 0 0 0 2px rgba(0,0,0,0.08);
+    }
+
+    .chapter-arrow {
+      transition: transform var(--transition-smooth);
+      flex-shrink: 0;
+      width: 16px;
+      height: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .chapter-arrow svg {
+      width: 10px;
+      height: 10px;
+      color: var(--text-tertiary);
+    }
+
+    .chapter-arrow.expanded {
+      transform: rotate(90deg);
+    }
+
+    /* Custom Checkboxes - iOS style circle */
+    .chapter-checkbox,
+    .point-checkbox {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border: 1.5px solid rgba(0,0,0,0.2);
+      border-radius: 50%;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all var(--transition-fast);
+      position: relative;
+      background: transparent;
+      outline: none;
+    }
+
+    .chapter-checkbox:hover,
+    .point-checkbox:hover {
+      border-color: rgba(0,0,0,0.4);
+    }
+
+    .chapter-checkbox:checked,
+    .point-checkbox:checked {
+      border-color: transparent;
+    }
+
+    .chapter-checkbox:checked::after,
+    .point-checkbox:checked::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 6px;
+      width: 4px;
+      height: 8px;
+      border: solid #1d1d1f;
+      border-width: 0 1.5px 1.5px 0;
+      transform: rotate(45deg);
+    }
+
+    .chapter-name {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .chapter-count {
+      font-size: 11px;
+      color: var(--text-quaternary);
+      flex-shrink: 0;
+    }
+
+    .section-list {
+      padding-left: 24px;
+      overflow: hidden;
+      transition: max-height var(--transition-smooth), opacity var(--transition-smooth);
+      max-height: 0;
+      opacity: 0;
+    }
+
+    .section-list.expanded {
+      max-height: 2000px;
+      opacity: 1;
+    }
+
+    .section-link {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      border-radius: var(--radius-xs);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      line-height: 1.5;
+    }
+
+    .section-link:hover {
+      background: rgba(0,0,0,0.04);
+      color: var(--text-primary);
+    }
+
+    .section-link.active {
+      color: var(--text-primary);
+      font-weight: 600;
+      background: rgba(0,0,0,0.06);
+    }
+
+    .section-check svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    /* ==================== Content Area ==================== */
+    .subject-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .content-section {
+      background: var(--glass-bg);
+      -webkit-backdrop-filter: var(--glass-blur);
+      backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      margin-bottom: 20px;
+      overflow: hidden;
+      transition: all var(--transition-smooth);
+      animation: fadeInUp 0.4s ease-out backwards;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.06);
+    }
+
+    .content-section:hover {
+      border-color: var(--glass-border-strong);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.10);
+    }
+
+    .content-section-header {
+      padding: 22px 28px;
+      border-bottom: 1px solid rgba(0,0,0,0.06);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .content-section-header:hover {
+      background: rgba(0,0,0,0.02);
+    }
+
+    .content-section-chapter-label {
+      font-size: 11px;
+      font-weight: 600;
+      margin-bottom: 3px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .content-section-title {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.4;
+    }
+
+    .content-section-ref {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: var(--radius-xs);
+      border-left: 3px solid;
+      font-weight: 500;
+      flex-shrink: 0;
+      margin-top: 2px;
+      background: rgba(0,0,0,0.03);
+    }
+
+    .point-ref-tag {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 2px 8px;
+      font-size: 11px;
+      color: var(--text-tertiary);
+      background: var(--bg-hover);
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+    }
+
+    .content-section-body {
+      padding: 16px 28px 24px;
+      transition: all var(--transition-smooth);
+    }
+
+    .content-section-body[data-collapsed="true"] {
+      display: none;
+    }
+
+    /* ==================== Knowledge Point List ==================== */
+    .point-list {
+      list-style: none;
+    }
+
+    .point-item {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 6px;
+      transition: all var(--transition-fast);
+      border: 1px solid transparent;
+    }
+
+    .point-item:hover {
+      background: rgba(0,0,0,0.02);
+      border-color: rgba(0,0,0,0.06);
+    }
+
+    .point-top-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .point-title {
+      font-size: 13px;
+      color: var(--text-primary);
+      flex: 1;
+      line-height: 1.5;
+    }
+
+    .point-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .point-page {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(0,0,0,0.04);
+      color: var(--text-tertiary);
+      font-weight: 500;
+      border: 1px solid rgba(0,0,0,0.04);
+    }
+
+    .frequency-dots {
+      display: flex;
+      gap: 2px;
+      align-items: center;
+    }
+
+    .freq-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+    }
+
+    .freq-dot.gray { background: rgba(0,0,0,0.12); }
+    .freq-dot.blue { background: var(--color-math); }
+    .freq-dot.green { background: var(--color-ds); }
+    .freq-dot.orange { background: #fb923c; }
+    .freq-dot.red { background: var(--color-politics); }
+
+    /* Sub-items */
+    .point-sub-list {
+      list-style: none;
+      padding-left: 40px;
+      margin-top: 6px;
+    }
+
+    .point-sub-item {
+      font-size: 12px;
+      color: var(--text-secondary);
+      padding: 4px 0;
+      line-height: 1.6;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .point-sub-item::before {
+      content: '';
+      flex-shrink: 0;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: rgba(0,0,0,0.15);
+      margin-top: 8px;
+    }
+
+    .point-sub-item .point-page {
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+
+    /* ==================== Search Results ==================== */
+    .search-results {
+      display: none;
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    .search-results.active {
+      display: block;
+    }
+
+    .search-results-header {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+    }
+
+    .search-results-header strong {
+      color: var(--text-primary);
+    }
+
+    .search-result-item {
+      background: var(--glass-bg);
+      -webkit-backdrop-filter: var(--glass-blur);
+      backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-md);
+      padding: 18px 22px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: all var(--transition-smooth);
+      animation: fadeInUp 0.3s ease-out backwards;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.06);
+    }
+
+    .search-result-item:hover {
+      transform: translateY(-2px);
+      border-color: var(--glass-border-strong);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.10);
+    }
+
+    .search-result-subject {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+
+    .search-result-title {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .search-result-section {
+      font-size: 12px;
+      color: var(--text-tertiary);
+    }
+
+    .search-result-highlight {
+      background: rgba(245,158,11,0.20);
+      color: #b45309;
+      padding: 1px 4px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    /* ==================== Empty State ==================== */
+    .empty-state {
+      text-align: center;
+      padding: 80px 24px;
+      color: var(--text-tertiary);
+    }
+
+    .empty-state-text {
+      font-size: 14px;
+    }
+
+    /* ==================== Scrollbar ==================== */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(0,0,0,0.12);
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(0,0,0,0.20);
+    }
+
+    /* ==================== Responsive ==================== */
+    @media (max-width: 1024px) {
+      .subject-cards {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 768px) {
+      #topNav {
+        padding: 0 16px;
+        gap: 12px;
+      }
+      .nav-logo-sub { display: none; }
+      .nav-search input {
+        width: 140px;
+      }
+      .nav-search input:focus {
+        width: 180px;
+      }
+      .nav-progress { display: none; }
+      #app {
+        padding: calc(var(--nav-height) + 20px) 16px 48px;
+      }
+      .subject-cards {
+        grid-template-columns: 1fr;
+      }
+      .subject-layout {
+        flex-direction: column;
+      }
+      .subject-sidebar {
+        width: 100%;
+        position: static;
+        max-height: none;
+      }
+      .countdown-number {
+        font-size: 56px;
+      }
+      .countdown-card {
+        padding: 28px 24px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .nav-tabs {
+        gap: 2px;
+        margin-left: 8px;
+      }
+      .nav-tab {
+        padding: 6px 10px;
+        font-size: 12px;
+      }
+      .nav-search {
+        display: none;
+      }
+    }
+
+    /* ==================== Point Detail & Code Blocks ==================== */
+    .point-detail {
+      color: var(--text-secondary);
+      font-size: 14px;
+      line-height: 1.8;
+      margin-top: 8px;
+      padding: 12px 16px;
+      background: var(--bg-hover);
+      border-radius: var(--radius-sm);
+      border-left: 3px solid var(--current-subject-color, #8b5cf6);
+    }
+    .point-code {
+      margin-top: 12px;
+      padding: 16px;
+      background: #1e1e2e;
+      color: #cdd6f4;
+      border-radius: var(--radius-sm);
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      overflow-x: auto;
+      white-space: pre;
+      tab-size: 4;
+    }
+    .point-code code {
+      color: inherit;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== Gradient Mesh Background ==================== -->
+  <div class="bg-mesh">
+    <div class="bg-blob-1"></div>
+    <div class="bg-blob-2"></div>
+    <div class="bg-blob-3"></div>
+    <div class="bg-blob-4"></div>
+  </div>
+
+  <!-- ==================== Top Navigation ==================== -->
+  <nav id="topNav">
+    <div class="nav-logo">
+      <div class="nav-logo-icon" id="navLogoIcon"></div>
+      <div class="nav-logo-text">
+        <div class="nav-logo-title">考研复习助手</div>
+        <div class="nav-logo-sub">2026.12</div>
+      </div>
+    </div>
+    <div class="nav-tabs" id="navTabs">
+      <button class="nav-tab active" data-view="dashboard" onclick="handleNavTab('dashboard')">首页</button>
+      <button class="nav-tab" data-view="c-language" onclick="handleNavTab('c-language')"><span class="tab-dot" style="background:#8b5cf6"></span>C语言</button>
+      <button class="nav-tab" data-view="ds808" onclick="handleNavTab('ds808')"><span class="tab-dot" style="background:var(--color-ds)"></span>数据结构</button>
+      <button class="nav-tab" data-view="math2" onclick="handleNavTab('math2')"><span class="tab-dot" style="background:var(--color-math)"></span>数学二</button>
+      <button class="nav-tab" data-view="english2" onclick="handleNavTab('english2')"><span class="tab-dot" style="background:var(--color-english)"></span>英语二</button>
+      <button class="nav-tab" data-view="politics" onclick="handleNavTab('politics')"><span class="tab-dot" style="background:var(--color-politics)"></span>政治</button>
+    </div>
+    <div class="nav-right">
+      <div class="nav-search">
+        <span class="nav-search-icon" id="searchIcon"></span>
+        <input type="text" id="searchInput" placeholder="搜索知识点..." autocomplete="off" oninput="handleSearchInput(this)">
+      </div>
+      <div class="nav-progress" id="navProgress">总进度: <strong>0%</strong></div>
+    </div>
+  </nav>
+
+  <!-- ==================== Main Content ==================== -->
+  <main id="app">
+    <!-- Dashboard -->
+    <div id="dashboard">
+      <div class="countdown-card">
+        <div class="countdown-inner">
+          <div class="countdown-label">距离 2027 考研还有</div>
+          <div class="countdown-number" id="countdownDays">--<span> 天</span></div>
+          <div class="countdown-date" id="countdownDate"></div>
+        </div>
+      </div>
+      <div class="subject-cards" id="subjectCards"></div>
+    </div>
+
+    <!-- Search Results -->
+    <div class="search-results" id="searchResults"></div>
+
+    <!-- Subject Detail -->
+    <div id="subjectView">
+      <div class="subject-header" id="subjectHeader"></div>
+      <div class="subject-layout">
+        <aside class="subject-sidebar" id="subjectSidebar"></aside>
+        <div class="subject-content" id="subjectContent"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== Data Scripts ==================== -->
+  <script src="ds808.js"></script>
+  <script src="math2.js"></script>
+  <script src="english2.js"></script>
+  <script src="politics.js"></script>
+  <script src="c-language.js"></script>
+
+  <!-- ==================== SVG Icon Definitions ==================== -->
+  <script>
+    // Hand-drawn / sketch-style SVG icons (stroke-based)
+    var ICONS = {
+      // Home icon - house shape
+      home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12l9-9 9 9"/><path d="M5 10v9a1 1 0 001 1h3v-5h4v5h3a1 1 0 001-1v-9"/></svg>',
+
+      // Search icon - magnifying glass
+      search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="7"/><line x1="15" y1="15" x2="21" y2="21"/></svg>',
+
+      // Back arrow
+      back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>',
+
+      // Checkmark circle
+      check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 12 12 15 18 9"/><circle cx="12" cy="12" r="10"/></svg>',
+
+      // Unchecked circle
+      uncheck: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/></svg>',
+
+      // Expand/chevron right arrow
+      expand: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg>',
+
+      // Data Structures - tree/graph with nodes
+      ds: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="6" r="2"/><circle cx="17" cy="6" r="2"/><circle cx="12" cy="16" r="2"/><circle cx="4" cy="16" r="1.5"/><circle cx="20" cy="16" r="1.5"/><line x1="7" y1="8" x2="12" y2="14"/><line x1="17" y1="8" x2="12" y2="14"/><line x1="12" y1="14" x2="4" y2="16"/><line x1="12" y1="14" x2="20" y2="16"/></svg>',
+
+      // Math - integral/formula
+      math: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4c2 0 3 4 3 8s-1 8-3 8"/><path d="M20 4c-2 0-3 4-3 8s1 8 3 8"/><line x1="10" y1="4" x2="10" y2="20" opacity="0.5"/><path d="M14 8c-1 2-2 4-2 4s1 2 2 4" opacity="0.7"/></svg>',
+
+      // English - document/letter
+      english: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="9" y1="7" x2="15" y2="7" opacity="0.5"/><line x1="9" y1="11" x2="15" y2="11" opacity="0.5"/><line x1="9" y1="15" x2="13" y2="15" opacity="0.5"/><path d="M7 3v18" opacity="0.3"/></svg>',
+
+      // Politics - flag
+      politics: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="2" x2="5" y2="22"/><path d="M5 4h12c0 0 3 1 3 4s-3 4-3 4H5"/><path d="M5 12h10c0 0 4 1 4 4s-4 4-4 4H5"/></svg>',
+
+      // Countdown clock
+      clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/></svg>',
+
+      // Star / frequency dots - sparkle
+      star: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2 7h7l-5.5 4 2 7L12 16l-5.5 4 2-7L3 9h7z"/></svg>',
+
+      // Code - angle brackets
+      code: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>'
+    };
+
+    // Set static icons
+    document.getElementById('searchIcon').innerHTML = ICONS.search;
+
+    // Logo icon - a stylized book/graduation cap
+    document.getElementById('navLogoIcon').innerHTML = '<svg viewBox="0 0 28 28" fill="none" stroke="#1d1d1f" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3L2 9l12 6 12-6-12-6z"/><path d="M2 9v10l12 6"/><path d="M26 9v10l-12 6"/><path d="M8 11.5v7l6 3"/><path d="M18 11.5v7l-6 3"/></svg>';
+  </script>
+
+  <!-- ==================== Main Application Logic (GLOBAL SCOPE - NO IIFE) ==================== -->
+  <script>
+    /* ==================== Subject Configuration ==================== */
+    var SUBJECTS = [
+      {
+        key: 'c-language',
+        name: 'C语言基础',
+        color: '#8b5cf6',
+        colorGlow: 'rgba(139,92,246,0.3)',
+        dataVar: 'CLANGUAGE_DATA',
+        type: 'chapters',
+        icon: 'code',
+        examInfo: { score: '编程基础', types: '数据结构前置知识', time: '808考试语言' }
+      },
+      {
+        key: 'ds808',
+        name: '数据结构808',
+        color: '#10b981',
+        colorGlow: 'rgba(16,185,129,0.20)',
+        dataVar: 'DS808_DATA',
+        type: 'chapters',
+        icon: 'ds',
+        examInfo: { score: '150分', types: '选择题 + 应用题 + 算法设计题', time: '180分钟' }
+      },
+      {
+        key: 'math2',
+        name: '数学二',
+        color: '#3b82f6',
+        colorGlow: 'rgba(59,130,246,0.20)',
+        dataVar: 'MATH2_DATA',
+        type: 'chapters',
+        icon: 'math',
+        examInfo: { score: '150分', types: '选择题 + 填空题 + 解答题', time: '180分钟' }
+      },
+      {
+        key: 'english2',
+        name: '英语二',
+        color: '#f59e0b',
+        colorGlow: 'rgba(245,158,11,0.20)',
+        dataVar: 'ENGLISH2_DATA',
+        type: 'sections',
+        icon: 'english',
+        examInfo: { score: '100分', types: '完形 + 阅读 + 翻译 + 写作', time: '180分钟' }
+      },
+      {
+        key: 'politics',
+        name: '政治',
+        color: '#ef4444',
+        colorGlow: 'rgba(239,68,68,0.20)',
+        dataVar: 'POLITICS_DATA',
+        type: 'sections',
+        icon: 'politics',
+        examInfo: { score: '100分', types: '选择题 + 分析题', time: '180分钟' }
+      }
+    ];
+
+    var STORAGE_KEY = 'kaoyan_progress_v1';
+    var currentSubject = null;
+    var searchTimer = null;
+
+    /* ==================== Utility Functions ==================== */
+
+    function getData(varName) {
+      // Access global variables regardless of const/var declaration
+      if (typeof window !== 'undefined' && window[varName]) return window[varName];
+      try { return Function('return ' + varName)(); } catch(e) { return undefined; }
+    }
+
+    function makeId(subjectKey) {
+      var parts = Array.prototype.slice.call(arguments, 1);
+      return subjectKey + ':' + parts.join('|');
+    }
+
+    function loadProgress() {
+      try {
+        var raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch(e) {
+        return {};
+      }
+    }
+
+    function saveProgress(progress) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+      } catch(e) {}
+    }
+
+    function getBookName(data) {
+      if (data.book) return data.book;
+      if (data.textbook) return data.textbook;
+      if (data.reference) return data.reference;
+      if (data.meta && data.meta.bookInfo) {
+        var bi = data.meta.bookInfo;
+        if (typeof bi === 'string') return bi;
+        if (bi && bi.primary) return bi.primary;
+        if (Array.isArray(bi) && bi.length > 0) return bi[0].title || bi[0].author || '';
+      }
+      return '';
+    }
+
+    function getFreqClass(freq) {
+      freq = parseInt(freq) || 0;
+      if (freq <= 1) return 'gray';
+      if (freq === 2) return 'blue';
+      if (freq === 3) return 'green';
+      if (freq === 4) return 'orange';
+      return 'red';
+    }
+
+    function escapeHtml(text) {
+      var div = document.createElement('div');
+      div.appendChild(document.createTextNode(text));
+      return div.innerHTML;
+    }
+
+    function renderFreqDots(freq) {
+      freq = parseInt(freq) || 0;
+      if (freq <= 0) return '';
+      var cls = getFreqClass(freq);
+      var html = '<span class="frequency-dots" title="考试频率: ' + freq + '/5">';
+      for (var i = 0; i < freq; i++) {
+        html += '<span class="freq-dot ' + cls + '"></span>';
+      }
+      html += '</span>';
+      return html;
+    }
+
+    /* ==================== Progress Counting ==================== */
+
+    function getAllPointIds(subject, data) {
+      var ids = [];
+      if (subject.type === 'chapters') {
+        var chapters = data.chapters || [];
+        for (var c = 0; c < chapters.length; c++) {
+          var chapter = chapters[c];
+          var sections = chapter.sections || [];
+          for (var s = 0; s < sections.length; s++) {
+            var section = sections[s];
+            ids.push(makeId(subject.key, chapter.title || c, section.title || s));
+            var points = section.points || [];
+            for (var p = 0; p < points.length; p++) {
+              var point = points[p];
+              if (typeof point === 'string') {
+                ids.push(makeId(subject.key, chapter.title || c, section.title || s, point));
+              } else {
+                ids.push(makeId(subject.key, chapter.title || c, section.title || s, point.title || p));
+                var subPoints = point.points || point.items || point.subPoints || [];
+                for (var sp = 0; sp < subPoints.length; sp++) {
+                  ids.push(makeId(subject.key, chapter.title || c, section.title || s, point.title || p, subPoints[sp]));
+                }
+              }
+            }
+          }
+        }
+      } else {
+        var sections = data.sections || [];
+        for (var s = 0; s < sections.length; s++) {
+          var section = sections[s];
+          ids.push(makeId(subject.key, section.title || s));
+          if (section.chapters && section.chapters.length > 0) {
+            var subChapters = section.chapters;
+            for (var sc = 0; sc < subChapters.length; sc++) {
+              var subChapter = subChapters[sc];
+              ids.push(makeId(subject.key, section.title || s, subChapter.title || sc));
+              var points = subChapter.points || [];
+              for (var p = 0; p < points.length; p++) {
+                var point = points[p];
+                if (typeof point === 'string') {
+                  ids.push(makeId(subject.key, section.title || s, subChapter.title || sc, point));
+                } else {
+                  ids.push(makeId(subject.key, section.title || s, subChapter.title || sc, point.title || p));
+                  var subPts = point.points || point.items || point.subPoints || [];
+                  for (var sp = 0; sp < subPts.length; sp++) {
+                    ids.push(makeId(subject.key, section.title || s, subChapter.title || sc, point.title || p, subPts[sp]));
+                  }
+                }
+              }
+            }
+          } else {
+            var points = section.points || [];
+            for (var p = 0; p < points.length; p++) {
+              var point = points[p];
+              if (typeof point === 'string') {
+                ids.push(makeId(subject.key, section.title || s, point));
+              } else {
+                ids.push(makeId(subject.key, section.title || s, point.title || p));
+                var subPts = point.points || point.items || point.subPoints || [];
+                for (var sp = 0; sp < subPts.length; sp++) {
+                  ids.push(makeId(subject.key, section.title || s, point.title || p, subPts[sp]));
+                }
+              }
+            }
+          }
+        }
+      }
+      return ids;
+    }
+
+    function countSubject(subject) {
+      var data = getData(subject.dataVar);
+      if (!data) return { total: 0, done: 0, percentage: 0 };
+      var progress = loadProgress();
+      var allIds = getAllPointIds(subject, data);
+      var done = 0;
+      for (var i = 0; i < allIds.length; i++) {
+        if (progress[allIds[i]]) done++;
+      }
+      return {
+        total: allIds.length,
+        done: done,
+        percentage: allIds.length > 0 ? Math.round(done / allIds.length * 100) : 0
+      };
+    }
+
+    /* ==================== Countdown ==================== */
+    function renderCountdown() {
+      var examDate = new Date('2026-12-19');
+      var now = new Date();
+      var diff = examDate - now;
+      var days = Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)));
+      document.getElementById('countdownDays').innerHTML = days + '<span> 天</span>';
+      document.getElementById('countdownDate').textContent =
+        '目标日期: ' + examDate.getFullYear() + '年' + (examDate.getMonth()+1) + '月' + examDate.getDate() + '日  |  当前: ' +
+        now.getFullYear() + '/' + (now.getMonth()+1) + '/' + now.getDate();
+    }
+
+    /* ==================== Total Progress ==================== */
+    function updateTotalProgress() {
+      var totalAll = 0, doneAll = 0;
+      for (var i = 0; i < SUBJECTS.length; i++) {
+        var s = SUBJECTS[i];
+        if (!getData(s.dataVar)) continue;
+        var c = countSubject(s);
+        totalAll += c.total;
+        doneAll += c.done;
+      }
+      var pct = totalAll > 0 ? Math.round(doneAll / totalAll * 100) : 0;
+      document.getElementById('navProgress').innerHTML = '总进度: <strong>' + pct + '%</strong>';
+    }
+
+    /* ==================== Dashboard Cards ==================== */
+    function renderDashboardCards() {
+      var container = document.getElementById('subjectCards');
+      var html = '';
+      for (var i = 0; i < SUBJECTS.length; i++) {
+        var s = SUBJECTS[i];
+        var data = getData(s.dataVar);
+        if (!data) continue;
+        var c = countSubject(s);
+        var book = getBookName(data);
+        var iconSvg = ICONS[s.icon] || '';
+
+        html += '<div class="subject-card" onclick="openSubject(\'' + s.key + '\')">';
+        html += '  <div class="subject-card-glow" style="background:' + s.color + '"></div>';
+        html += '  <div class="subject-card-header">';
+        html += '    <div class="subject-card-icon" style="color:' + s.color + '">' + iconSvg + '</div>';
+        html += '    <div class="subject-card-percent" style="color:' + s.color + '">' + c.percentage + '%</div>';
+        html += '  </div>';
+        html += '  <div class="subject-card-name">' + s.name + '</div>';
+        html += '  <div class="subject-card-book">' + (book || '参考书待确认') + '</div>';
+        html += '  <div class="subject-card-stats">';
+        html += '    <span>知识点 ' + c.done + '/' + c.total + '</span>';
+        html += '    <span>完成率 ' + c.percentage + '%</span>';
+        html += '  </div>';
+        html += '  <div class="progress-bar-container">';
+        html += '    <div class="progress-bar-fill" style="width:' + c.percentage + '%;background:' + s.color + ';color:' + s.color + '"></div>';
+        html += '  </div>';
+        html += '</div>';
+      }
+      container.innerHTML = html;
+    }
+
+    /* ==================== Navigation ==================== */
+
+    function switchToTab(viewKey) {
+      var tabs = document.querySelectorAll('#navTabs .nav-tab');
+      for (var i = 0; i < tabs.length; i++) {
+        tabs[i].classList.remove('active');
+        if (tabs[i].getAttribute('data-view') === viewKey) {
+          tabs[i].classList.add('active');
+        }
+      }
+    }
+
+    function showDashboard() {
+      document.getElementById('dashboard').style.display = 'block';
+      document.getElementById('subjectView').style.display = 'none';
+      document.getElementById('searchResults').classList.remove('active');
+      document.getElementById('searchResults').style.display = 'none';
+      document.getElementById('searchInput').value = '';
+      currentSubject = null;
+      renderDashboardCards();
+      updateTotalProgress();
+    }
+
+    // Global onclick handler for nav tabs
+    function handleNavTab(view) {
+      switchToTab(view);
+      if (view === 'dashboard') {
+        showDashboard();
+      } else {
+        document.getElementById('searchInput').value = '';
+        document.getElementById('searchResults').classList.remove('active');
+        document.getElementById('searchResults').style.display = 'none';
+        renderSubjectView(view);
+      }
+    }
+
+    // Global onclick handler for subject cards
+    function openSubject(subjectKey) {
+      switchToTab(subjectKey);
+      document.getElementById('searchInput').value = '';
+      document.getElementById('searchResults').classList.remove('active');
+      document.getElementById('searchResults').style.display = 'none';
+      renderSubjectView(subjectKey);
+    }
+
+    // Global onclick handler for back button
+    function goBack() {
+      switchToTab('dashboard');
+      showDashboard();
+    }
+
+    /* ==================== Subject Detail View ==================== */
+
+    function renderSubjectView(subjectKey) {
+      var subject = null;
+      for (var i = 0; i < SUBJECTS.length; i++) {
+        if (SUBJECTS[i].key === subjectKey) { subject = SUBJECTS[i]; break; }
+      }
+      if (!subject) return;
+      var data = getData(subject.dataVar);
+      if (!data) return;
+
+      currentSubject = subject;
+
+      // Render header
+      var headerHtml = '';
+      headerHtml += '<div class="subject-header-top">';
+      headerHtml += '  <button class="subject-back-btn" onclick="goBack()" title="返回首页">' + ICONS.back + '</button>';
+      headerHtml += '  <h1 class="subject-title" style="color:' + subject.color + '">' + subject.name + '</h1>';
+      headerHtml += '</div>';
+      headerHtml += '<div class="subject-meta">';
+      headerHtml += '  <span class="subject-meta-tag">满分: <strong>' + subject.examInfo.score + '</strong></span>';
+      headerHtml += '  <span class="subject-meta-tag">题型: <strong>' + subject.examInfo.types + '</strong></span>';
+      headerHtml += '  <span class="subject-meta-tag">时间: <strong>' + subject.examInfo.time + '</strong></span>';
+      var book = getBookName(data);
+      if (book) {
+        headerHtml += '  <span class="subject-meta-tag">参考书: <strong>' + book + '</strong></span>';
+      }
+      headerHtml += '</div>';
+      document.getElementById('subjectHeader').innerHTML = headerHtml;
+
+      // Render sidebar
+      renderSidebar(subject, data);
+
+      // Render content
+      renderContent(subject, data);
+
+      // Show subject view, hide dashboard
+      document.getElementById('dashboard').style.display = 'none';
+      document.getElementById('searchResults').classList.remove('active');
+      document.getElementById('searchResults').style.display = 'none';
+      document.getElementById('subjectView').style.display = 'block';
+
+      // Bind dynamic events via delegation
+      bindSubjectViewEvents();
+    }
+
+    /* ==================== Sidebar Rendering ==================== */
+    function renderSidebar(subject, data) {
+      var progress = loadProgress();
+      var stats = countSubject(subject);
+      var html = '';
+      html += '<div class="sidebar-header">';
+      html += '  <span class="sidebar-title">章节目录</span>';
+      html += '  <span class="sidebar-progress-text">' + stats.done + '/' + stats.total + '</span>';
+      html += '</div>';
+      html += '<div class="chapter-list" id="chapterList">';
+
+      if (subject.type === 'chapters') {
+        var chapters = data.chapters || [];
+        for (var c = 0; c < chapters.length; c++) {
+          var chapter = chapters[c];
+          var sections = chapter.sections || [];
+          var chapterDone = isChapterDone(subject, chapter, c);
+          html += '<div class="chapter-item">';
+          html += '  <button class="chapter-toggle" data-chapter="' + c + '">';
+          html += '    <span class="chapter-arrow">' + ICONS.expand + '</span>';
+          html += '    <input type="checkbox" class="chapter-checkbox" data-chapter-check="' + c + '" ' +
+                    (chapterDone ? 'checked' : '') + ' onclick="event.stopPropagation()">';
+          html += '    <span class="chapter-name">' + (chapter.title || '第' + (c+1) + '章') + '</span>';
+          html += '    <span class="chapter-count">' + sections.length + '</span>';
+          html += '  </button>';
+          html += '  <div class="section-list" id="sectionList_' + c + '">';
+          for (var s = 0; s < sections.length; s++) {
+            var section = sections[s];
+            var sectionId = makeId(subject.key, chapter.title || c, section.title || s);
+            var sectionDone = progress[sectionId] ? true : false;
+            html += '<a class="section-link" data-section-idx="' + s + '" data-chapter-idx="' + c + '" id="sectionLink_' + c + '_' + s + '">';
+            html += '  <span class="section-check">' + (sectionDone ? ICONS.check : ICONS.uncheck) + '</span>';
+            html += '  ' + (section.title || '第' + (s+1) + '节');
+            html += '</a>';
+          }
+          html += '  </div>';
+          html += '</div>';
+        }
+      } else {
+        var sections = data.sections || [];
+        for (var s = 0; s < sections.length; s++) {
+          var section = sections[s];
+          var sectionId = makeId(subject.key, section.title || s);
+          var sectionDone = progress[sectionId] ? true : false;
+          var hasChapters = section.chapters && section.chapters.length > 0;
+          var count = hasChapters ? section.chapters.length : (section.points ? section.points.length : 0);
+          html += '<div class="chapter-item">';
+          html += '  <button class="chapter-toggle" data-chapter="' + s + '">';
+          html += '    <span class="chapter-arrow">' + ICONS.expand + '</span>';
+          html += '    <input type="checkbox" class="chapter-checkbox" data-chapter-check="' + s + '" ' +
+                    (sectionDone ? 'checked' : '') + ' onclick="event.stopPropagation()">';
+          html += '    <span class="chapter-name">' + (section.title || '模块' + (s+1)) + '</span>';
+          html += '    <span class="chapter-count">' + count + '</span>';
+          html += '  </button>';
+          html += '  <div class="section-list" id="sectionList_' + s + '">';
+          if (hasChapters) {
+            var subChapters = section.chapters;
+            for (var sc = 0; sc < subChapters.length; sc++) {
+              var subChapter = subChapters[sc];
+              var scId = makeId(subject.key, section.title || s, subChapter.title || sc);
+              var scDone = progress[scId] ? true : false;
+              html += '<a class="section-link" data-section-idx="' + sc + '" data-chapter-idx="' + s + '" id="sectionLink_' + s + '_' + sc + '">';
+              html += '  <span class="section-check">' + (scDone ? ICONS.check : ICONS.uncheck) + '</span>';
+              html += '  ' + (subChapter.title || '子章节' + (sc+1));
+              html += '</a>';
+            }
+          } else {
+            var points = section.points || [];
+            for (var p = 0; p < points.length; p++) {
+              var point = points[p];
+              var pTitle = typeof point === 'string' ? point : (point.title || '知识点' + (p+1));
+              var pId = makeId(subject.key, section.title || s, pTitle);
+              var pDone = progress[pId] ? true : false;
+              html += '<a class="section-link" data-section-idx="' + p + '" data-chapter-idx="' + s + '" id="sectionLink_' + s + '_' + p + '">';
+              html += '  <span class="section-check">' + (pDone ? ICONS.check : ICONS.uncheck) + '</span>';
+              html += '  ' + pTitle;
+              html += '</a>';
+            }
+          }
+          html += '  </div>';
+          html += '</div>';
+        }
+      }
+
+      html += '</div>';
+      document.getElementById('subjectSidebar').innerHTML = html;
+    }
+
+    /* ==================== Content Rendering ==================== */
+    function renderContent(subject, data) {
+      var progress = loadProgress();
+      var html = '';
+
+      if (subject.type === 'chapters') {
+        var chapters = data.chapters || [];
+        for (var c = 0; c < chapters.length; c++) {
+          var chapter = chapters[c];
+          var sections = chapter.sections || [];
+          for (var s = 0; s < sections.length; s++) {
+            var section = sections[s];
+            html += '<div class="content-section" id="contentSection_' + c + '_' + s + '" data-chapter="' + c + '" data-section="' + s + '" style="animation-delay:' + (c * 0.05 + s * 0.03) + 's">';
+            html += '  <div class="content-section-header">';
+            html += '    <div>';
+            html += '      <div class="content-section-chapter-label" style="color:' + subject.color + '">' +
+                    (chapter.title || '第' + (c+1) + '章') + '</div>';
+            html += '      <div class="content-section-title">' + (section.title || '第' + (s+1) + '节') + '</div>';
+            html += '    </div>';
+            if (section.refPages || section.page || section.ref || section.reference || section.pages) {
+              var refText = section.refPages || section.page || section.reference || section.pages;
+              if (!refText && section.ref) {
+                if (typeof section.ref === 'object') {
+                  var parts = [];
+                  if (section.ref.wu) parts.push(section.ref.wu);
+                  if (section.ref.li) parts.push(section.ref.li);
+                  refText = parts.join(' | ');
+                } else {
+                  refText = section.ref;
+                }
+              }
+              if (refText) {
+                html += '    <span class="content-section-ref" style="border-left-color:' + subject.color + ';color:' + subject.color + '">P.' + refText + '</span>';
+              }
+            }
+            html += '  </div>';
+            html += '  <div class="content-section-body">';
+            html += renderPointList(subject, section.points || [], subject.key, chapter.title || c, section.title || s, progress);
+            html += '  </div>';
+            html += '</div>';
+          }
+        }
+      } else {
+        var sections = data.sections || [];
+        for (var s = 0; s < sections.length; s++) {
+          var section = sections[s];
+          html += '<div class="content-section" id="contentSection_' + s + '_0" data-chapter="' + s + '" data-section="0" style="animation-delay:' + (s * 0.05) + 's">';
+
+          if (section.chapters && section.chapters.length > 0) {
+            var subChapters = section.chapters;
+            html += '  <div class="content-section-header">';
+            html += '    <div class="content-section-title">' + (section.title || '模块' + (s+1)) + '</div>';
+            if (section.page || section.ref || section.reference || section.pages) {
+              var refText = section.page || section.reference || section.pages;
+              if (!refText && section.ref) {
+                if (typeof section.ref === 'object') {
+                  var parts = [];
+                  if (section.ref.wu) parts.push(section.ref.wu);
+                  if (section.ref.li) parts.push(section.ref.li);
+                  refText = parts.join(' | ');
+                } else {
+                  refText = section.ref;
+                }
+              }
+              if (refText) {
+                html += '    <span class="content-section-ref" style="border-left-color:' + subject.color + ';color:' + subject.color + '">P.' + refText + '</span>';
+              }
+            }
+            html += '  </div>';
+            html += '  <div class="content-section-body">';
+            for (var sc = 0; sc < subChapters.length; sc++) {
+              var subChapter = subChapters[sc];
+              html += '<div style="margin-bottom:16px">';
+              html += '  <div style="font-size:15px;font-weight:600;color:' + subject.color + ';margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid rgba(0,0,0,0.06)">' +
+                      (subChapter.title || '子章节' + (sc+1)) + '</div>';
+              if (subChapter.page || subChapter.ref || subChapter.reference || subChapter.pages) {
+                var scRef = subChapter.page || subChapter.reference || subChapter.pages;
+                if (!scRef && subChapter.ref) {
+                  if (typeof subChapter.ref === 'object') {
+                    var parts = [];
+                    if (subChapter.ref.wu) parts.push(subChapter.ref.wu);
+                    if (subChapter.ref.li) parts.push(subChapter.ref.li);
+                    scRef = parts.join(' | ');
+                  } else {
+                    scRef = subChapter.ref;
+                  }
+                }
+                if (scRef) {
+                  html += '  <span class="content-section-ref" style="border-left-color:' + subject.color + ';color:' + subject.color + ';margin-bottom:10px;display:inline-flex">P.' + scRef + '</span>';
+                }
+              }
+              html += renderPointList(subject, subChapter.points || [], subject.key, section.title || s, subChapter.title || sc, progress);
+              html += '</div>';
+            }
+            html += '  </div>';
+          } else {
+            html += '  <div class="content-section-header">';
+            html += '    <div class="content-section-title">' + (section.title || '模块' + (s+1)) + '</div>';
+            if (section.page || section.ref || section.reference || section.pages) {
+              var refText = section.page || section.reference || section.pages;
+              if (!refText && section.ref) {
+                if (typeof section.ref === 'object') {
+                  var parts = [];
+                  if (section.ref.wu) parts.push(section.ref.wu);
+                  if (section.ref.li) parts.push(section.ref.li);
+                  refText = parts.join(' | ');
+                } else {
+                  refText = section.ref;
+                }
+              }
+              if (refText) {
+                html += '    <span class="content-section-ref" style="border-left-color:' + subject.color + ';color:' + subject.color + '">P.' + refText + '</span>';
+              }
+            }
+            html += '  </div>';
+            html += '  <div class="content-section-body">';
+            html += renderPointList(subject, section.points || [], subject.key, section.title || s, '', progress);
+            html += '  </div>';
+          }
+          html += '</div>';
+        }
+      }
+
+      document.getElementById('subjectContent').innerHTML = html;
+    }
+
+    function renderPointList(subject, points, sKey, parent1, parent2, progress) {
+      if (!points || points.length === 0) return '<div class="empty-state-text" style="padding:12px 0;font-size:12px;color:var(--text-tertiary)">暂无知识点</div>';
+
+      var html = '<ul class="point-list">';
+      for (var i = 0; i < points.length; i++) {
+        var point = points[i];
+        if (typeof point === 'string') {
+          var pid = makeId(sKey, parent1, parent2, point);
+          var done = progress[pid] ? true : false;
+          html += '<li class="point-item">';
+          html += '  <div class="point-top-row">';
+          html += '    <input type="checkbox" class="point-checkbox" data-point-id="' + pid + '" ' +
+                  (done ? 'checked' : '') + '>';
+          html += '    <span class="point-title" style="' + (done ? 'text-decoration:line-through;color:var(--text-tertiary)' : '') + '">' + point + '</span>';
+          html += '  </div>';
+          html += '</li>';
+        } else {
+          var pTitle = point.title || point.name || '知识点' + (i+1);
+          var pid = makeId(sKey, parent1, parent2, pTitle);
+          var done = progress[pid] ? true : false;
+          var freq = point.frequency || point.freq || point.star || point.examFreq || 0;
+          var page = point.page || point.pages || '';
+          var pointRef = point.ref || '';
+          var subPoints = point.points || point.items || point.details || point.subPoints || [];
+
+          html += '<li class="point-item">';
+          html += '  <div class="point-top-row">';
+          html += '    <input type="checkbox" class="point-checkbox" data-point-id="' + pid + '" ' +
+                  (done ? 'checked' : '') + '>';
+          html += '    <span class="point-title" style="' + (done ? 'text-decoration:line-through;color:var(--text-tertiary)' : '') + '">' + pTitle + '</span>';
+          html += '    <div class="point-meta">';
+          if (page) {
+            html += '      <span class="point-page">P.' + page + '</span>';
+          }
+          if (freq) {
+            html += renderFreqDots(freq);
+          }
+          html += '    </div>';
+          html += '  </div>';
+
+          // Detail text
+          if (typeof point === 'object' && point.detail) {
+            html += '<div class="point-detail">' + point.detail + '</div>';
+          }
+          // Code example block
+          if (typeof point === 'object' && point.codeExample) {
+            html += '<pre class="point-code"><code>' + escapeHtml(point.codeExample) + '</code></pre>';
+          }
+
+          // Point-level reference tag
+          if (typeof point === 'object' && point.ref) {
+            html += '<span class="point-ref-tag">' + point.ref + '</span>';
+          }
+
+          // Sub-items
+          if (subPoints.length > 0) {
+            html += '<ul class="point-sub-list">';
+            for (var j = 0; j < subPoints.length; j++) {
+              var sp = subPoints[j];
+              var spText = typeof sp === 'string' ? sp : (sp.title || sp.name || '');
+              var spPage = (typeof sp === 'object') ? (sp.page || sp.pages || sp.ref || '') : '';
+              var spFreq = (typeof sp === 'object') ? (sp.frequency || sp.freq || sp.star || sp.examFreq || 0) : 0;
+              var spId = makeId(sKey, parent1, parent2, pTitle, spText);
+              var spDone = progress[spId] ? true : false;
+
+              html += '<li class="point-sub-item" style="' + (spDone ? 'text-decoration:line-through;color:var(--text-tertiary)' : '') + '">';
+              html += '  <input type="checkbox" class="point-checkbox" data-point-id="' + spId + '" ' +
+                      'style="width:16px;height:16px;flex-shrink:0;margin-top:1px" ' +
+                      (spDone ? 'checked' : '') + '>';
+              html += '  <span>' + spText + '</span>';
+              if (spPage) {
+                html += '  <span class="point-page">P.' + spPage + '</span>';
+              }
+              if (spFreq) {
+                html += renderFreqDots(spFreq);
+              }
+              html += '</li>';
+            }
+            html += '</ul>';
+          }
+
+          html += '</li>';
+        }
+      }
+      html += '</ul>';
+      return html;
+    }
+
+    // Check if all points in a chapter are done
+    function isChapterDone(subject, chapter, chapterIdx) {
+      var progress = loadProgress();
+      var sections = chapter.sections || [];
+      for (var s = 0; s < sections.length; s++) {
+        var section = sections[s];
+        var points = section.points || [];
+        for (var p = 0; p < points.length; p++) {
+          var point = points[p];
+          var pTitle = typeof point === 'string' ? point : (point.title || point.name || p);
+          var pid = makeId(subject.key, chapter.title || chapterIdx, section.title || s, pTitle);
+          if (!progress[pid]) return false;
+        }
+      }
+      return true;
+    }
+
+    /* ==================== Dynamic Event Binding (Delegation) ==================== */
+
+    function bindSubjectViewEvents() {
+      var sidebar = document.getElementById('subjectSidebar');
+      if (!sidebar) return;
+
+      // Chapter expand/collapse + section link click (event delegation on sidebar)
+      sidebar.onclick = function(e) {
+        // Handle chapter toggle
+        var toggle = e.target.closest('.chapter-toggle');
+        if (toggle) {
+          var chapterIdx = toggle.getAttribute('data-chapter');
+          var list = document.getElementById('sectionList_' + chapterIdx);
+          var arrow = toggle.querySelector('.chapter-arrow');
+          if (list) {
+            var isExpanded = list.classList.contains('expanded');
+            if (isExpanded) {
+              list.classList.remove('expanded');
+              list.style.maxHeight = '0px';
+              arrow.classList.remove('expanded');
+            } else {
+              list.classList.add('expanded');
+              list.style.maxHeight = (list.scrollHeight + 200) + 'px';
+              arrow.classList.add('expanded');
+            }
+          }
+          return;
+        }
+
+        // Handle section link click
+        var link = e.target.closest('.section-link');
+        if (link) {
+          e.preventDefault();
+          e.stopPropagation();
+          var cIdx = link.getAttribute('data-chapter-idx');
+          var sIdx = link.getAttribute('data-section-idx');
+          var target = document.getElementById('contentSection_' + cIdx + '_' + sIdx);
+          if (target) {
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            // Update active state
+            var allLinks = sidebar.querySelectorAll('.section-link');
+            for (var i = 0; i < allLinks.length; i++) {
+              allLinks[i].classList.remove('active');
+            }
+            link.classList.add('active');
+          }
+        }
+      };
+
+      // Chapter checkbox (bulk check/uncheck)
+      sidebar.onchange = function(e) {
+        if (!e.target.classList.contains('chapter-checkbox')) return;
+        e.stopPropagation();
+        var chapterIdx = e.target.getAttribute('data-chapter-check');
+        if (!chapterIdx || !currentSubject) return;
+        var progress = loadProgress();
+        var data = getData(currentSubject.dataVar);
+        if (!data) return;
+        var checked = e.target.checked;
+
+        // Collect all point IDs under this chapter
+        var ids = [];
+        if (currentSubject.type === 'chapters') {
+          var chapter = (data.chapters || [])[chapterIdx];
+          if (!chapter) return;
+          var sections = chapter.sections || [];
+          for (var s = 0; s < sections.length; s++) {
+            var section = sections[s];
+            var points = section.points || [];
+            for (var p = 0; p < points.length; p++) {
+              var point = points[p];
+              var pTitle = typeof point === 'string' ? point : (point.title || point.name || p);
+              ids.push(makeId(currentSubject.key, chapter.title || chapterIdx, section.title || s, pTitle));
+              if (typeof point !== 'string') {
+                var subPts = point.points || point.items || point.details || point.subPoints || [];
+                for (var sp = 0; sp < subPts.length; sp++) {
+                  var spText = typeof subPts[sp] === 'string' ? subPts[sp] : (subPts[sp].title || '');
+                  ids.push(makeId(currentSubject.key, chapter.title || chapterIdx, section.title || s, pTitle, spText));
+                }
+              }
+            }
+          }
+        } else {
+          var section = (data.sections || [])[chapterIdx];
+          if (!section) return;
+          if (section.chapters && section.chapters.length > 0) {
+            var subChapters = section.chapters;
+            for (var sc = 0; sc < subChapters.length; sc++) {
+              var subChapter = subChapters[sc];
+              var points = subChapter.points || [];
+              for (var p = 0; p < points.length; p++) {
+                var point = points[p];
+                var pTitle = typeof point === 'string' ? point : (point.title || point.name || p);
+                ids.push(makeId(currentSubject.key, section.title || chapterIdx, subChapter.title || sc, pTitle));
+                if (typeof point !== 'string') {
+                  var subPts = point.points || point.items || point.subPoints || [];
+                  for (var sp = 0; sp < subPts.length; sp++) {
+                    var spText = typeof subPts[sp] === 'string' ? subPts[sp] : (subPts[sp].title || '');
+                    ids.push(makeId(currentSubject.key, section.title || chapterIdx, subChapter.title || sc, pTitle, spText));
+                  }
+                }
+              }
+            }
+          } else {
+            var points = section.points || [];
+            for (var p = 0; p < points.length; p++) {
+              var point = points[p];
+              var pTitle = typeof point === 'string' ? point : (point.title || point.name || p);
+              ids.push(makeId(currentSubject.key, section.title || chapterIdx, pTitle));
+              if (typeof point !== 'string') {
+                var subPts = point.points || point.items || point.subPoints || [];
+                for (var sp = 0; sp < subPts.length; sp++) {
+                  var spText = typeof subPts[sp] === 'string' ? subPts[sp] : (subPts[sp].title || '');
+                  ids.push(makeId(currentSubject.key, section.title || chapterIdx, pTitle, spText));
+                }
+              }
+            }
+          }
+        }
+
+        for (var i = 0; i < ids.length; i++) {
+          progress[ids[i]] = checked ? true : false;
+        }
+        saveProgress(progress);
+        updateTotalProgress();
+
+        // Re-render content and sidebar to reflect changes
+        renderContent(currentSubject, data);
+        renderSidebar(currentSubject, data);
+        bindSubjectViewEvents();
+      };
+
+      // Point checkbox in content area (event delegation)
+      var content = document.getElementById('subjectContent');
+      if (content) {
+        content.onchange = function(e) {
+          if (!e.target.classList.contains('point-checkbox')) return;
+          var pid = e.target.getAttribute('data-point-id');
+          if (!pid) return;
+          var progress = loadProgress();
+          progress[pid] = e.target.checked ? true : false;
+          saveProgress(progress);
+          updateTotalProgress();
+
+          // Update visual state of the checkbox and title
+          if (e.target.checked) {
+            e.target.style.background = currentSubject.color;
+            e.target.style.borderColor = 'transparent';
+            var nextSibling = e.target.nextElementSibling;
+            if (nextSibling && nextSibling.classList.contains('point-title')) {
+              nextSibling.style.textDecoration = 'line-through';
+              nextSibling.style.color = 'var(--text-tertiary)';
+            }
+          } else {
+            e.target.style.background = 'transparent';
+            e.target.style.borderColor = 'rgba(0,0,0,0.2)';
+            var nextSibling = e.target.nextElementSibling;
+            if (nextSibling && nextSibling.classList.contains('point-title')) {
+              nextSibling.style.textDecoration = 'none';
+              nextSibling.style.color = 'var(--text-primary)';
+            }
+          }
+
+          // Re-render sidebar to keep it in sync
+          var data = getData(currentSubject.dataVar);
+          if (data) {
+            renderSidebar(currentSubject, data);
+            bindSubjectViewEvents();
+          }
+        };
+
+        // Section header click to collapse/expand content body
+        content.onclick = function(e) {
+          // Don't toggle if clicking a checkbox
+          if (e.target.classList.contains('point-checkbox')) return;
+
+          var header = e.target.closest('.content-section-header');
+          if (!header) return;
+          var section = header.parentElement;
+          if (!section) return;
+          var body = section.querySelector('.content-section-body');
+          if (!body) return;
+          var isCollapsed = body.getAttribute('data-collapsed') === 'true';
+          if (isCollapsed) {
+            body.removeAttribute('data-collapsed');
+            body.style.display = '';
+          } else {
+            body.setAttribute('data-collapsed', 'true');
+            body.style.display = 'none';
+          }
+        };
+      }
+    }
+
+    /* ==================== Search ==================== */
+
+    function handleSearchInput(inputEl) {
+      clearTimeout(searchTimer);
+      var query = inputEl.value.trim();
+      searchTimer = setTimeout(function() {
+        performSearch(query);
+      }, 250);
+    }
+
+    function performSearch(query) {
+      var resultsContainer = document.getElementById('searchResults');
+      if (!query) {
+        resultsContainer.classList.remove('active');
+        resultsContainer.style.display = 'none';
+        if (currentSubject) {
+          document.getElementById('subjectView').style.display = 'block';
+        } else {
+          document.getElementById('dashboard').style.display = 'block';
+        }
+        return;
+      }
+
+      document.getElementById('dashboard').style.display = 'none';
+      document.getElementById('subjectView').style.display = 'none';
+      resultsContainer.style.display = 'block';
+      resultsContainer.classList.add('active');
+
+      var results = [];
+      var lowerQuery = query.toLowerCase();
+
+      for (var si = 0; si < SUBJECTS.length; si++) {
+        var subject = SUBJECTS[si];
+        var data = getData(subject.dataVar);
+        if (!data) continue;
+
+        if (subject.type === 'chapters') {
+          var chapters = data.chapters || [];
+          for (var c = 0; c < chapters.length; c++) {
+            var chapter = chapters[c];
+            var sections = chapter.sections || [];
+            for (var s = 0; s < sections.length; s++) {
+              var section = sections[s];
+              var points = section.points || [];
+              for (var p = 0; p < points.length; p++) {
+                var point = points[p];
+                var pTitle = typeof point === 'string' ? point : (point.title || point.name || '');
+                if (pTitle.toLowerCase().indexOf(lowerQuery) !== -1) {
+                  results.push({
+                    subject: subject,
+                    title: pTitle,
+                    chapterTitle: chapter.title || '',
+                    sectionTitle: section.title || '',
+                    highlight: pTitle
+                  });
+                }
+                if (typeof point !== 'string') {
+                  var subPts = point.points || point.items || point.details || point.subPoints || [];
+                  for (var sp = 0; sp < subPts.length; sp++) {
+                    var spText = typeof subPts[sp] === 'string' ? subPts[sp] : (subPts[sp].title || '');
+                    if (spText.toLowerCase().indexOf(lowerQuery) !== -1) {
+                      results.push({
+                        subject: subject,
+                        title: spText,
+                        chapterTitle: chapter.title || '',
+                        sectionTitle: section.title || '',
+                        highlight: spText
+                      });
+                    }
+                  }
+                }
+              }
+            }
+          }
+        } else {
+          var sections = data.sections || [];
+          for (var s = 0; s < sections.length; s++) {
+            var section = sections[s];
+            if (section.chapters && section.chapters.length > 0) {
+              var subChapters = section.chapters;
+              for (var sc = 0; sc < subChapters.length; sc++) {
+                var subChapter = subChapters[sc];
+                var points = subChapter.points || [];
+                for (var p = 0; p < points.length; p++) {
+                  var point = points[p];
+                  var pTitle = typeof point === 'string' ? point : (point.title || point.name || '');
+                  if (pTitle.toLowerCase().indexOf(lowerQuery) !== -1) {
+                    results.push({
+                      subject: subject,
+                      title: pTitle,
+                      chapterTitle: section.title || '',
+                      sectionTitle: subChapter.title || '',
+                      highlight: pTitle
+                    });
+                  }
+                  if (typeof point !== 'string') {
+                    var spArr = point.points || point.items || point.subPoints || [];
+                    for (var sp = 0; sp < spArr.length; sp++) {
+                      var spText = typeof spArr[sp] === 'string' ? spArr[sp] : (spArr[sp].title || '');
+                      if (spText.toLowerCase().indexOf(lowerQuery) !== -1) {
+                        results.push({
+                          subject: subject,
+                          title: spText,
+                          chapterTitle: section.title || '',
+                          sectionTitle: subChapter.title || '',
+                          highlight: spText
+                        });
+                      }
+                    }
+                  }
+                }
+              }
+            } else {
+              var points = section.points || [];
+              for (var p = 0; p < points.length; p++) {
+                var point = points[p];
+                var pTitle = typeof point === 'string' ? point : (point.title || point.name || '');
+                if (pTitle.toLowerCase().indexOf(lowerQuery) !== -1) {
+                  results.push({
+                    subject: subject,
+                    title: pTitle,
+                    chapterTitle: section.title || '',
+                    sectionTitle: '',
+                    highlight: pTitle
+                  });
+                }
+                if (typeof point !== 'string') {
+                  var spArr = point.points || point.items || point.subPoints || [];
+                  for (var sp = 0; sp < spArr.length; sp++) {
+                    var spText = typeof spArr[sp] === 'string' ? spArr[sp] : (spArr[sp].title || '');
+                    if (spText.toLowerCase().indexOf(lowerQuery) !== -1) {
+                      results.push({
+                        subject: subject,
+                        title: spText,
+                        chapterTitle: section.title || '',
+                        sectionTitle: '',
+                        highlight: spText
+                      });
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+
+      // Render search results
+      if (results.length === 0) {
+        resultsContainer.innerHTML = '<div class="empty-state"><div class="empty-state-text">没有找到匹配的知识点</div></div>';
+        return;
+      }
+
+      var html = '<div class="search-results-header">找到 <strong>' + results.length + '</strong> 个相关知识点</div>';
+      for (var i = 0; i < results.length; i++) {
+        var r = results[i];
+        var highlighted = r.highlight.replace(
+          new RegExp('(' + query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi'),
+          '<span class="search-result-highlight">$1</span>'
+        );
+        html += '<div class="search-result-item" onclick="gotoSearchResult(\'' + r.subject.key + '\')" style="animation-delay:' + (i * 0.04) + 's">';
+        html += '  <div class="search-result-subject" style="color:' + r.subject.color + '">' + r.subject.name + '</div>';
+        html += '  <div class="search-result-title">' + highlighted + '</div>';
+        var path = [r.chapterTitle, r.sectionTitle].filter(Boolean).join(' > ');
+        if (path) {
+          html += '  <div class="search-result-section">' + path + '</div>';
+        }
+        html += '</div>';
+      }
+      resultsContainer.innerHTML = html;
+    }
+
+    function gotoSearchResult(subjectKey) {
+      switchToTab(subjectKey);
+      document.getElementById('searchInput').value = '';
+      document.getElementById('searchResults').classList.remove('active');
+      document.getElementById('searchResults').style.display = 'none';
+      renderSubjectView(subjectKey);
+    }
+
+    /* ==================== Keyboard Shortcut ==================== */
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        var searchInput = document.getElementById('searchInput');
+        if (searchInput.value) {
+          searchInput.value = '';
+          performSearch('');
+        }
+      }
+    });
+
+    /* ==================== Initialization ==================== */
+    function init() {
+      renderCountdown();
+      renderDashboardCards();
+      updateTotalProgress();
+    }
+
+    // Initialize when DOM is ready - NO IIFE, NO setTimeout
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
